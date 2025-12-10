@@ -7,86 +7,86 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
 <body>
-    <script>
-        // Obtener los parámetros de la URL
-        const urlParams = new URLSearchParams(window.location.search);
-        const data = urlParams.get("data") || "Columna1,Valor,Columna3\nDato1,123,Dato3";
-        let filename = decodeURIComponent(urlParams.get("filename") || "archivo");
+<script>
+    // Obtener los parámetros de la URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const data = urlParams.get("data") || "";
+    let filename = decodeURIComponent(urlParams.get("filename") || "archivo");
 
-        // Decodificar el contenido
-        const decodedData = decodeURIComponent(data);
+    // Decodificar el contenido
+    const decodedData = decodeURIComponent(data || "");
+
+    // Si no hay datos, avisar
+    if (!decodedData.trim()) {
+        alert("No hay datos para exportar.");
+    } else {
+        // Separar en líneas
+        const lines = decodedData.trim().split(/\r?\n/);
+
+        // Detectar delimitador: TAB o coma
+        const firstLine = lines[0];
+        const delimiter = firstLine.includes("\t") ? "\t" : ",";
 
         // Pasar a matriz AOA
-        const rows = decodedData
-            .split("\n")
-            .map(row => row.split(","));
+        const rows = lines.map(line => line.split(delimiter));
 
-        // Si no hay filas, salimos
-        if (rows.length === 0) {
-            alert("No hay datos para exportar.");
-        } else {
-            // --- Buscar la columna "Valor" (case-insensitive, trim) ---
-            const headers = rows[0];
-            const valorIndex = headers.findIndex(h =>
-                String(h).trim().toLowerCase() === "valor"
-            );
+        // Buscar la columna "Valor" (case-insensitive, trim)
+        const headers = rows[0];
+        const valorIndex = headers.findIndex(h =>
+            String(h).trim().toLowerCase() === "valor"
+        );
 
-            if (valorIndex !== -1) {
-                // Recorrer las filas de datos (desde la 2ª)
-                for (let r = 1; r < rows.length; r++) {
-                    let val = rows[r][valorIndex];
+        if (valorIndex !== -1) {
+            // Recorrer filas de datos
+            for (let r = 1; r < rows.length; r++) {
+                let val = rows[r][valorIndex];
 
-                    if (val !== undefined && val !== null && val !== "") {
-                        // Aseguramos que es string
-                        val = String(val).trim();
+                if (val !== undefined && val !== null && val !== "") {
+                    // Asegurar string
+                    val = String(val).trim();
 
-                        // Reemplazar coma decimal por punto (ej: 123,45 → 123.45)
-                        const normalized = val.replace(",", ".");
+                    // Reemplazar coma decimal por punto y manejar ".6" etc.
+                    const normalized = val.replace(",", ".");
+                    const num = Number(normalized);
 
-                        const num = Number(normalized);
-
-                        // Si se puede convertir a número, lo guardamos como número
-                        if (!isNaN(num)) {
-                            rows[r][valorIndex] = num;
-                        }
+                    if (!isNaN(num)) {
+                        rows[r][valorIndex] = num; // <- queda como número
                     }
                 }
             }
-
-            // Crear libro y hoja de trabajo a partir de rows ya convertidos
-            const workbook = XLSX.utils.book_new();
-            const worksheet = XLSX.utils.aoa_to_sheet(rows);
-            XLSX.utils.book_append_sheet(workbook, worksheet, "Hoja1");
-
-            // Función para convertir el binario a ArrayBuffer
-            function s2ab(s) {
-                const buf = new ArrayBuffer(s.length);
-                const view = new Uint8Array(buf);
-                for (let i = 0; i < s.length; i++) {
-                    view[i] = s.charCodeAt(i) & 0xFF;
-                }
-                return buf;
-            }
-
-            // Generar el archivo Excel
-            const excelBinary = XLSX.write(workbook, { bookType: "xlsx", type: "binary" });
-            const blob = new Blob([s2ab(excelBinary)], {
-                type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-            });
-
-            // Disparar descarga
-            const link = document.createElement("a");
-            link.href = URL.createObjectURL(blob);
-            link.download = filename + ".xlsx";
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-
-            // Cerrar la pestaña luego de 1 segundo
-            setTimeout(() => window.close(), 1000);
         }
-    </script>
 
-    <p>Generando archivo... Si la descarga no inicia, revisa la configuración del navegador.</p>
+        // Crear libro y hoja desde rows (ya con números)
+        const workbook = XLSX.utils.book_new();
+        const worksheet = XLSX.utils.aoa_to_sheet(rows);
+        XLSX.utils.book_append_sheet(workbook, worksheet, "Hoja1");
+
+        // Pasar binario a ArrayBuffer
+        function s2ab(s) {
+            const buf = new ArrayBuffer(s.length);
+            const view = new Uint8Array(buf);
+            for (let i = 0; i < s.length; i++) {
+                view[i] = s.charCodeAt(i) & 0xFF;
+            }
+            return buf;
+        }
+
+        const excelBinary = XLSX.write(workbook, { bookType: "xlsx", type: "binary" });
+        const blob = new Blob([s2ab(excelBinary)], {
+            type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        });
+
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = filename + ".xlsx";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        setTimeout(() => window.close(), 1000);
+    }
+</script>
+
+<p>Generando archivo... Si la descarga no inicia, revisa la configuración del navegador.</p>
 </body>
 </html>
