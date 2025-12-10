@@ -16,55 +16,75 @@
         // Decodificar el contenido
         const decodedData = decodeURIComponent(data);
 
-        // Procesar los datos en array AOA
-        const rows = decodedData.split("\n").map(row => row.split(","));
-        
-        // Crear libro y hoja inicial
-        const workbook = XLSX.utils.book_new();
-        const worksheet = XLSX.utils.aoa_to_sheet(rows);
+        // Pasar a matriz AOA
+        const rows = decodedData
+            .split("\n")
+            .map(row => row.split(","));
 
-        // --- 🔥 AJUSTE NUEVO: convertir la columna "Valor" a numérica ---
-        const headers = rows[0];
-        const valorIndex = headers.indexOf("Valor");
+        // Si no hay filas, salimos
+        if (rows.length === 0) {
+            alert("No hay datos para exportar.");
+        } else {
+            // --- Buscar la columna "Valor" (case-insensitive, trim) ---
+            const headers = rows[0];
+            const valorIndex = headers.findIndex(h =>
+                String(h).trim().toLowerCase() === "valor"
+            );
 
-        if (valorIndex !== -1) {
-            // Recorremos el resto de filas (desde la segunda)
-            for (let r = 1; r < rows.length; r++) {
-                const cellAddress = XLSX.utils.encode_cell({ r, c: valorIndex });
-                const cell = worksheet[cellAddress];
+            if (valorIndex !== -1) {
+                // Recorrer las filas de datos (desde la 2ª)
+                for (let r = 1; r < rows.length; r++) {
+                    let val = rows[r][valorIndex];
 
-                if (cell && !isNaN(cell.v)) {
-                    cell.t = "n";          // tipo número
-                    cell.v = Number(cell.v); // convertir a número real
+                    if (val !== undefined && val !== null && val !== "") {
+                        // Aseguramos que es string
+                        val = String(val).trim();
+
+                        // Reemplazar coma decimal por punto (ej: 123,45 → 123.45)
+                        const normalized = val.replace(",", ".");
+
+                        const num = Number(normalized);
+
+                        // Si se puede convertir a número, lo guardamos como número
+                        if (!isNaN(num)) {
+                            rows[r][valorIndex] = num;
+                        }
+                    }
                 }
             }
-        }
-        // --- FIN DEL AJUSTE NUEVO ---
 
-        XLSX.utils.book_append_sheet(workbook, worksheet, "Hoja1");
+            // Crear libro y hoja de trabajo a partir de rows ya convertidos
+            const workbook = XLSX.utils.book_new();
+            const worksheet = XLSX.utils.aoa_to_sheet(rows);
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Hoja1");
 
-        function s2ab(s) {
-            const buf = new ArrayBuffer(s.length);
-            const view = new Uint8Array(buf);
-            for (let i = 0; i < s.length; i++) {
-                view[i] = s.charCodeAt(i) & 0xFF;
+            // Función para convertir el binario a ArrayBuffer
+            function s2ab(s) {
+                const buf = new ArrayBuffer(s.length);
+                const view = new Uint8Array(buf);
+                for (let i = 0; i < s.length; i++) {
+                    view[i] = s.charCodeAt(i) & 0xFF;
+                }
+                return buf;
             }
-            return buf;
+
+            // Generar el archivo Excel
+            const excelBinary = XLSX.write(workbook, { bookType: "xlsx", type: "binary" });
+            const blob = new Blob([s2ab(excelBinary)], {
+                type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            });
+
+            // Disparar descarga
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = filename + ".xlsx";
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            // Cerrar la pestaña luego de 1 segundo
+            setTimeout(() => window.close(), 1000);
         }
-
-        const excelBinary = XLSX.write(workbook, { bookType: "xlsx", type: "binary" });
-        const blob = new Blob([s2ab(excelBinary)], {
-            type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-        });
-
-        const link = document.createElement("a");
-        link.href = URL.createObjectURL(blob);
-        link.download = filename + ".xlsx";
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-
-        setTimeout(() => window.close(), 1000);
     </script>
 
     <p>Generando archivo... Si la descarga no inicia, revisa la configuración del navegador.</p>
