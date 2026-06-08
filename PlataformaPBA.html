@@ -1,87 +1,126 @@
 <!DOCTYPE html>
 <html lang="es">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Plataforma de Datos para la Gestión Educativa</title>
-    <style>
-      body {
-        font-family: "Segoe UI", Roboto, sans-serif;
-        background-color: #f4f6f8;
-        margin: 0;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        height: 100vh;
-        color: #333;
-      }
-      .container {
-        text-align: center;
-        max-width: 600px;
-        background: white;
-        padding: 40px 30px;
-        border-radius: 12px;
-        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-      }
-      img.logo {
-        max-width: 320px;
-        margin-bottom: 20px;
-      }
-      h1 {
-        font-size: 1.5rem;
-        color: #04ADC2;
-        margin-bottom: 10px;
-      }
-      p {
-        font-size: 1rem;
-        margin-bottom: 20px;
-        color: #555;
-      }
-      .btn-group {
-        display: flex;
-        justify-content: center;
-        gap: 20px;
-      }
-      .btn {
-        background-color: #04ADC2;
-        color: white;
-        padding: 10px 20px;
-        text-decoration: none;
-        border-radius: 6px;
-        font-weight: bold;
-        transition: background-color 0.3s ease;
-      }
-      .btn:hover {
-        background-color: #1d7e96;
-      }
-    </style>
-  </head>
-  <body>
-    <div class="container">
-      <img
-        class="logo"
-        src="https://abc.gob.ar/sites/default/files/2021-03/logo-pba-mobile.png"
-        alt="Gobierno de la Provincia de Buenos Aires"
-      />
-      <h1>Seleccione el nivel</h1>
-      <p>Haga click en la opción correspondiente a su perfil de usuario:</p>
-      <div class="btn-group">
-        <!-- Nivel Central -->
-        <a
-          class="btn"
-          href="https://app.powerbi.com/view?r=eyJrIjoiODZjNmE0N2MtNTRmYS00MWY5LWFjYTItYTRjZmVhZDM4OGJkIiwidCI6ImE1YmEzMDQ2LTNmMzQtNDI0Mi1iZjc4LTk5NDY1ODk2MGI4MCJ9"
-        >
-          Nivel Central
-        <!-- Nivel Regional (actual link) -->
-        <a
-          class="btn"
-          href="https://app.powerbi.com/view?r=eyJrIjoiN2Y4N2YzNDktYTVkZS00OGFmLWJkNTQtYWU3ODY1NmI4ZWZhIiwidCI6ImE1YmEzMDQ2LTNmMzQtNDI0Mi1iZjc4LTk5NDY1ODk2MGI4MCJ9&pageName=9fba775ce961eff8a47b"
-        >
-          Nivel Regional
-        </a>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plataforma de Datos para la Gestión Educativa</title>
 
-        </a>
-      </div>
-    </div>
-  </body>
+  <style>
+    body {
+      font-family: "Segoe UI", Roboto, sans-serif;
+      background-color: #f4f6f8;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      color: #333;
+    }
+
+    .container {
+      text-align: center;
+      max-width: 600px;
+      background: white;
+      padding: 40px 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    img.logo {
+      max-width: 320px;
+      width: 100%;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      color: #04ADC2;
+      margin-bottom: 10px;
+    }
+
+    p {
+      font-size: 1rem;
+      margin-bottom: 20px;
+      color: #555;
+    }
+
+    .btn-group {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background-color: #04ADC2;
+      color: white;
+      padding: 10px 20px;
+      text-decoration: none;
+      border-radius: 6px;
+      font-weight: bold;
+      transition: background-color 0.3s ease;
+    }
+
+    .btn:hover {
+      background-color: #1d7e96;
+    }
+
+    .mensaje-actualizacion {
+      font-size: 1.05rem;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <img
+      class="logo"
+      src="https://abc.gob.ar/sites/default/files/2021-03/logo-pba-mobile.png"
+      alt="Gobierno de la Provincia de Buenos Aires"
+    />
+
+    <div id="contenido"></div>
+  </div>
+
+  <script>
+    // Cambiar este valor:
+    // 0 = muestra los botones normalmente
+    // 1 = muestra mensaje de actualización
+    const MODO_MANTENIMIENTO = 0;
+
+    const contenido = document.getElementById("contenido");
+
+    if (MODO_MANTENIMIENTO === 1) {
+      contenido.innerHTML = `
+        <h1>Estamos actualizando la plataforma</h1>
+        <p class="mensaje-actualizacion">
+          En breve volveremos a estar en línea.<br>
+          Muchas gracias.
+        </p>
+      `;
+    } else {
+      contenido.innerHTML = `
+        <h1>Seleccione el nivel</h1>
+        <p>Haga click en la opción correspondiente a su perfil de usuario:</p>
+
+        <div class="btn-group">
+          <a
+            class="btn"
+            href="https://app.powerbi.com/view?r=eyJrIjoiODZjNmE0N2MtNTRmYS00MWY5LWFjYTItYTRjZmVhZDM4OGJkIiwidCI6ImE1YmEzMDQ2LTNmMzQtNDI0Mi1iZjc4LTk5NDY1ODk2MGI4MCJ9"
+          >
+            Nivel Central
+          </a>
+
+          <a
+            class="btn"
+            href="https://app.powerbi.com/view?r=eyJrIjoiN2Y4N2YzNDktYTVkZS00OGFmLWJkNTQtYWU3ODY1NmI4ZWZhIiwidCI6ImE1YmEzMDQ2LTNmMzQtNDI0Mi1iZjc4LTk5NDY1ODk2MGI4MCJ9&pageName=9fba775ce961eff8a47b"
+          >
+            Nivel Regional
+          </a>
+        </div>
+      `;
+    }
+  </script>
+</body>
 </html>
